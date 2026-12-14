@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vítej v týmu, Tarasi!</title>
+<meta property="og:title" content="Nová zpráva: Vítej v týmu, Tarasi!">
+<meta property="og:description" content="Máš jednu novou zprávu. Otevři ji.">
+<link rel="icon" href="logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--gold:#d4ae62;--ink:#2c2b2a;--black:#141414;--paper:#fbf8f1;--blue:#0f6cbd}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:Inter,system-ui,sans-serif;color:var(--ink);background:#111;
+    background-image:repeating-linear-gradient(90deg,#161616 0 60px,#1d1d1d 60px 120px);
+    min-height:100vh;overflow-x:hidden}
+  .stage{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+  .hide{display:none!important}
+
+  /* ---------- step 1: mailbox ---------- */
+  .mail{width:100%;max-width:520px;background:#fff;border-radius:14px;overflow:hidden;
+    box-shadow:0 30px 80px rgba(0,0,0,.6);animation:pop .5s ease-out}
+  .mail-top{background:var(--blue);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px;font-weight:600}
+  .mail-top .sq{width:22px;height:22px;border-radius:4px;background:#fff;color:var(--blue);display:grid;place-items:center;font-weight:900;font-size:13px}
+  .mail-top .search{margin-left:auto;background:rgba(255,255,255,.2);border-radius:6px;padding:5px 12px;font-weight:400;font-size:13px;opacity:.9}
+  .folder{padding:12px 16px 6px;font-size:13px;color:#616161;display:flex;justify-content:space-between}
+  .folder b{color:#242424}
+  .row{display:flex;gap:12px;padding:14px 16px;border-left:4px solid var(--blue);background:#ebf3fc;cursor:pointer;transition:background .2s}
+  .row:hover{background:#dcebfa}
+  .row img{width:44px;height:44px;border-radius:50%;background:#fff;flex:none}
+  .row .meta{flex:1;min-width:0}
+  .row .from{font-weight:800;color:#242424;display:flex;justify-content:space-between;gap:8px}
+  .row .from span{font-weight:600;font-size:12px;color:var(--blue)}
+  .row .subj{font-weight:700;color:var(--blue);margin-top:2px}
+  .row .prev{font-size:13px;color:#616161;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+  .row.old{border-left-color:transparent;background:#fff;cursor:default;opacity:.55}
+  .row.old .subj{color:#424242;font-weight:400}
+  .row.old .from{font-weight:400}
+  .avatar{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;color:#fff}
+  .hint{padding:14px 16px 18px;text-align:center;font-size:13px;color:#888}
+
+  /* ---------- step 2: envelope ---------- */
+  .scene{display:flex;flex-direction:column;align-items:center;gap:34px;width:100%}
+  .to{color:#bbb;text-align:center;letter-spacing:.2em;text-transform:uppercase;font-size:12px}
+  .to b{display:block;color:#fff;font-size:28px;letter-spacing:.02em;text-transform:none;margin-top:6px;font-weight:900}
+  .env{position:relative;width:min(88vw,420px);aspect-ratio:1.55;animation:float 3s ease-in-out infinite}
+  .env .back{position:absolute;inset:0;background:#e9e2d2;border-radius:10px}
+  .env .letter{position:absolute;left:6%;right:6%;top:8%;height:84%;background:var(--paper);border-radius:6px;
+    transition:transform 1s cubic-bezier(.2,.8,.2,1) .55s;z-index:2;padding:18px;
+    background-image:repeating-linear-gradient(0deg,transparent 0 22px,#ece5d6 22px 23px)}
+  .env .front{position:absolute;inset:0;z-index:3;border-radius:10px;overflow:hidden;pointer-events:none}
+  .env .front:before,.env .front:after{content:"";position:absolute;bottom:0;width:0;height:0;border-bottom:calc(min(88vw,420px)/1.55*.62) solid #f4eee1}
+  .env .front:before{left:0;border-right:calc(min(88vw,420px)*.5) solid transparent}
+  .env .front:after{right:0;border-left:calc(min(88vw,420px)*.5) solid transparent;border-bottom-color:#efe8d9}
+  .env .flap{position:absolute;left:0;right:0;top:0;height:58%;z-index:4;transform-origin:top;transition:transform .6s ease-in,z-index 0s .3s}
+  .env .flap:before{content:"";position:absolute;inset:0;background:#e2d9c5;clip-path:polygon(0 0,100% 0,50% 100%);border-radius:10px 10px 0 0}
+  .seal{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);width:86px;height:86px;border-radius:50%;
+    background:var(--black);border:4px solid var(--gold);display:grid;place-items:center;z-index:5;
+    box-shadow:0 6px 18px rgba(0,0,0,.35);transition:opacity .3s,transform .4s}
+  .seal img{width:70px;height:70px}
+  .env.open{animation:none}
+  .env.open .flap{transform:rotateX(180deg);z-index:1}
+  .env.open .seal{opacity:0;transform:translate(-50%,-50%) scale(.4)}
+  .env.open .letter{transform:translateY(-62%)}
+  .env:not(.open) .letter{opacity:0}
+  .env .letter{transition:transform 1s cubic-bezier(.2,.8,.2,1) .55s,opacity .2s .45s}
+  .env .back{background:#d9cfb9}
+  .btn{appearance:none;border:0;cursor:pointer;font:900 18px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;
+    color:var(--black);background:var(--gold);padding:18px 36px;border-radius:999px;
+    box-shadow:0 0 0 0 rgba(212,174,98,.7);animation:pulse 1.6s infinite}
+  .btn:active{transform:scale(.97)}
+
+  /* ---------- step 3: letter ---------- */
+  .paper{width:100%;max-width:640px;background:var(--paper);border-radius:12px;position:relative;overflow:hidden;
+    box-shadow:0 30px 90px rgba(0,0,0,.7);animation:rise .8s cubic-bezier(.2,.8,.2,1)}
+  .stripes{height:14px;background:repeating-linear-gradient(90deg,var(--black) 0 26px,#fff 26px 52px)}
+  .head{display:flex;align-items:center;gap:16px;padding:26px 30px 8px}
+  .head img{width:78px;height:78px}
+  .head .club{font-weight:900;font-size:20px;line-height:1.1;color:var(--black)}
+  .head .club small{display:block;font-weight:600;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#9a7b3a;margin-top:6px}
+  .body{padding:14px 30px 30px;font-size:16.5px;line-height:1.62}
+  .stamp{float:right;margin:-4px -4px 10px 14px;border:3px solid #b8392f;color:#b8392f;font-weight:900;letter-spacing:.12em;
+    padding:6px 12px;border-radius:6px;transform:rotate(8deg);font-size:15px;text-transform:uppercase;opacity:.9}
+  h1{font-size:clamp(30px,7vw,44px);line-height:1.05;font-weight:900;color:var(--black);margin:10px 0 16px}
+  h1 em{font-style:normal;color:#b08a3e}
+  .body p{margin:0 0 14px}
+  .list{background:#f3ecdd;border-left:5px solid var(--gold);border-radius:8px;padding:14px 18px;margin:18px 0}
+  .list b{display:block;margin-bottom:6px;color:var(--black)}
+  .list li{margin:5px 0 5px 18px}
+  .sign{font-family:Caveat,cursive;font-size:30px;color:#1d3a8a;margin-top:6px;line-height:1.1}
+  .sig-sub{font-size:13px;color:#777}
+  .foot{display:flex;justify-content:space-between;align-items:center;padding:12px 30px;background:var(--black);color:#bbb;font-size:12px}
+  .foot b{color:var(--gold)}
+  .again{display:block;margin:18px auto 0;background:none;border:1px solid #555;color:#aaa;padding:8px 16px;border-radius:999px;font:600 13px Inter;cursor:pointer}
+  canvas#c{position:fixed;inset:0;pointer-events:none;z-index:50}
+
+  @keyframes pop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
+  @keyframes float{50%{transform:translateY(-8px) rotate(-1deg)}}
+  @keyframes pulse{70%{box-shadow:0 0 0 18px rgba(212,174,98,0)}100%{box-shadow:0 0 0 0 rgba(212,174,98,0)}}
+  @keyframes rise{from{transform:translateY(60px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+
+  @media print{
+    @page{size:A4;margin:0}
+    body{background:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    #s1,#s2,.again,canvas{display:none!important}
+    #s3{display:flex!important;min-height:auto;padding:40px 30px}
+    .paper{animation:none;box-shadow:none;max-width:none}
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<!-- STEP 1: inbox -->
+<section class="stage" id="s1">
+  <div class="mail">
+    <div class="mail-top"><div class="sq">O</div>Outlook<div class="search">Hledat</div></div>
+    <div class="folder"><span><b>Doručená pošta</b> · 1 nepřečtená</span><span>Dnes</span></div>
+    <div class="row" id="openMail">
+      <img src="logo.png" alt="">
+      <div class="meta">
+        <div class="from">FC Hradec Králové · Mládež <span>právě teď</span></div>
+        <div class="subj">Vítej v týmu, Tarasi!</div>
+        <div class="prev">Máme pro tebe dobrou zprávu. Otevři si dopis…</div>
+      </div>
+    </div>
+    <div class="row old">
+      <div class="avatar" style="background:#8a8886">Š</div>
+      <div class="meta"><div class="from">Škola</div><div class="subj">Rozvrh na příští týden</div><div class="prev">Dobrý den, posíláme…</div></div>
+    </div>
+    <div class="row old">
+      <div class="avatar" style="background:#5c2e91">Y</div>
+      <div class="meta"><div class="from">Yura</div><div class="subj">Arena: nový update</div><div class="prev">Zaloguj dnešní trénink…</div></div>
+    </div>
+    <div class="hint">Klikni na novou zprávu</div>
+  </div>
+</section>
+
+<!-- STEP 2: envelope -->
+<section class="stage hide" id="s2">
+  <div class="scene">
+    <div class="to">Dopis pro<b>Taras Tovarnytskyi</b></div>
+    <div class="env" id="env">
+      <div class="back"></div>
+      <div class="letter"></div>
+      <div class="front"></div>
+      <div class="flap"></div>
+      <div class="seal"><img src="logo.png" alt=""></div>
+    </div>
+    <button class="btn" id="openBtn">Otevřít dopis</button>
+  </div>
+</section>
+
+<!-- STEP 3: the letter -->
+<section class="stage hide" id="s3">
+  <div style="width:100%;max-width:640px">
+  <article class="paper">
+    <div class="stripes"></div>
+    <div class="head">
+      <img src="logo.png" alt="FC Hradec Králové">
+      <div class="club">FC Hradec Králové<small>Mládež · Uvítací dopis</small></div>
+    </div>
+    <div class="body">
+      <div class="stamp">Přijat</div>
+      <h1>Vítej v týmu,<br><em>Tarasi!</em></h1>
+      <p>Máme pro tebe skvělou zprávu: <b>trenér tě viděl hrát a chce tě u nás.</b> Jsi přijat. Od teď jsi jeden z Votroků.</p>
+      <p>Tohle není náhoda. Za tím jsou stovky hodin tréninku, ranní běhání, kličky do únavy a zápasy, kdy se nedařilo, a ty jsi stejně šel dál. Přesně proto jsi tady.</p>
+      <div class="list">
+        <b>Co si vzít s sebou na hřiště:</b>
+        <ul>
+          <li>Kopačky, chrániče a hlad po míči.</li>
+          <li>Hlavu nahoře: dívej se kolem sebe, ještě než přijde míč.</li>
+          <li>Odvahu. Hraj v zápase tak, jak hraješ na tréninku. Všechny ty kličky, co umíš, patří i na zápas.</li>
+        </ul>
+      </div>
+      <p>Tohle je začátek. Teď ukaž, co v tobě je.</p>
+      <p>Sportu zdar a hodně gólů!</p>
+      <div class="sign">Tvůj tým</div>
+      <div class="sig-sub">FC Hradec Králové · Mládež</div>
+    </div>
+    <div class="foot"><span>Malšovická aréna · Hradec Králové</span><b>#roadthedream</b></div>
+  </article>
+  <button class="again" id="again">Přehrát znovu</button>
+  </div>
+</section>
+
+<script>
+const $=id=>document.getElementById(id);
+$('openMail').onclick=()=>{ $('s1').classList.add('hide'); $('s2').classList.remove('hide'); };
+$('openBtn').onclick=()=>{
+  $('openBtn').style.visibility='hidden';
+  $('env').classList.add('open');
+  setTimeout(()=>{ $('s2').classList.add('hide'); $('s3').classList.remove('hide'); window.scrollTo(0,0); confetti(); },1900);
+};
+$('again').onclick=()=>{ location.reload(); };
+
+// confetti in club colours
+function confetti(){
+  const c=$('c'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+  const cols=['#d4ae62','#ffffff','#141414','#e8c97f'];
+  const P=Array.from({length:220},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.6,
+    w:6+Math.random()*8,h:8+Math.random()*10,vx:-2+Math.random()*4,vy:2+Math.random()*4,
+    r:Math.random()*6,vr:-.2+Math.random()*.4,col:cols[Math.random()*cols.length|0]}));
+  let t=0;(function f(){x.clearRect(0,0,c.width,c.height);
+    P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.03;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);
+      x.fillStyle=p.col;x.strokeStyle='#0003';x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore();});
+    if(++t<420)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height);})();
+}
+</script>
+</body>
+</html>
